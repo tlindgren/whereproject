@@ -2,6 +2,11 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 
+function firstImage(body: string): string | null {
+	const match = body.match(/<img[^>]+src="([^"]+)"/);
+	return match ? match[1] : null;
+}
+
 export async function getStaticPaths({ paginate }) {
 	const posts = (await getCollection('posts')).sort(
 		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -15,25 +20,31 @@ const { page } = Astro.props;
 <Base>
 	<div class="post-list">
 		{
-			page.data.map((post) => (
-				<article>
-					<h2><a href={`/${post.id}/`}>{post.data.title}</a></h2>
-					<p class="meta">
-						{post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-						{post.data.categories.length > 0 && (
-							<>
-								{' · '}
-								{post.data.categories.map((c, i) => (
+			page.data.map((post) => {
+				const thumb = firstImage(post.body ?? '');
+				return (
+					<article>
+						{thumb && <img src={thumb} alt="" class="thumb" loading="lazy" />}
+						<div>
+							<h2><a href={`/${post.id}/`}>{post.data.title}</a></h2>
+							<p class="meta">
+								{post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+								{post.data.categories.length > 0 && (
 									<>
-										{i > 0 && ', '}
-										<a href={`/category/${c}/`}>{c}</a>
+										{' · '}
+										{post.data.categories.map((c, i) => (
+											<>
+												{i > 0 && ', '}
+												<a href={`/category/${c}/`}>{c}</a>
+											</>
+										))}
 									</>
-								))}
-							</>
-						)}
-					</p>
-				</article>
-			))
+								)}
+							</p>
+						</div>
+					</article>
+				);
+			})
 		}
 	</div>
 	<nav class="pagination">
