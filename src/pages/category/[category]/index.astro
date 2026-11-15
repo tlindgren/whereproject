@@ -1,0 +1,36 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+	const posts = await getCollection('posts');
+	const categories = [...new Set(posts.flatMap((p) => p.data.categories))];
+	return categories.map((category) => ({
+		params: { category },
+		props: {
+			posts: posts
+				.filter((p) => p.data.categories.includes(category))
+				.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+		},
+	}));
+}
+
+const { category } = Astro.params;
+const { posts } = Astro.props;
+---
+
+<Base title={`Category: ${category}`}>
+	<h1>Category: {category}</h1>
+	<div class="post-list">
+		{
+			posts.map((post) => (
+				<article>
+					<h2><a href={`/${post.id}/`}>{post.data.title}</a></h2>
+					<p class="meta">
+						{post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+					</p>
+				</article>
+			))
+		}
+	</div>
+</Base>

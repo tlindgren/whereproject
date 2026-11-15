@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('posts');
+const counts = new Map<string, number>();
+for (const p of posts) {
+	for (const c of p.data.categories) {
+		counts.set(c, (counts.get(c) ?? 0) + 1);
+	}
+}
+const categories = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+---
+
+<Base title="Categories">
+	<h1>Categories</h1>
+	<ul>
+		{
+			categories.map(([slug, count]) => (
+				<li>
+					<a href={`/category/${slug}/`}>{slug}</a> ({count})
+				</li>
+			))
+		}
+	</ul>
+</Base>
