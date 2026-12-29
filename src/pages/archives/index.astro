@@ -17,7 +17,7 @@ const years = [...counts.entries()].sort((a, b) => b[0] - a[0]);
 		{
 			years.map(([year, count]) => (
 				<li>
-					{year} ({count})
+					<a href={`/archives/${year}/`}>{year}</a> ({count})
 				</li>
 			))
 		}
